@@ -671,21 +671,23 @@ function hover(e,MAIN){
     tip.style.left=lx+'px'; tip.style.top=(e.clientY-bx.top+14)+'px'; return;
   }
   cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
-  // 浮標一律吸附當天收盤（2026-11-26 使用者要求：滑鼠在圖上任何高度都顯示該日收盤，不跟游標價位）
-  const yc=y(p.c); hline.setAttribute('y1',yc);hline.setAttribute('y2',yc);hline.setAttribute('visibility',inP?'visible':'hidden');
-  dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(p.c));dot.setAttribute('visibility','visible');
-  const maTxt=showMA?MAS.filter(([k])=>st.maShow.has(k)&&p[k]!=null).map(([k,l])=>`${l}：${p[k].toFixed(2)}`).join('<br>'):'';
+  // 浮標：游標在折線（當天收盤）附近才吸附並顯示收盤；離開折線則顯示游標高度的正常價位（2026-11-30 使用者改：才看得到 VPVR 對應股價）
+  const ycl=y(p.c), onLine=inP&&Math.abs(sy-ycl)<=12;
+  const pc=onLine? p.c : hi-(sy-m.t)/(H-m.t-m.b)*(hi-lo);
+  const yc=onLine? ycl : sy; hline.setAttribute('y1',yc);hline.setAttribute('y2',yc);hline.setAttribute('visibility',inP?'visible':'hidden');
+  dot.setAttribute('cx',x(i));dot.setAttribute('cy',ycl);dot.setAttribute('visibility',onLine?'visible':'hidden');
+  const maTxt=(showMA&&onLine)?MAS.filter(([k])=>st.maShow.has(k)&&p[k]!=null).map(([k,l])=>`${l}：${p[k].toFixed(2)}`).join('<br>'):'';
   let vpTxt='';
-  if(P&&inP){const j=Math.floor((p.c-P.b0)/P.bin), bv=(j>=0&&j<P.v.length)?P.v[j]:0;
-    vpTxt=`<br><span style="color:#57606a">收盤所在 VPVR ${+(P.b0+j*P.bin).toFixed(2)}–${+(P.b0+(j+1)*P.bin).toFixed(2)}：${(bv/1e4).toLocaleString('zh-TW',{maximumFractionDigits:0})} 萬股</span>`;}
+  if(P&&inP){const j=Math.floor((pc-P.b0)/P.bin), bv=(j>=0&&j<P.v.length)?P.v[j]:0;
+    vpTxt=`<br><span style="color:#57606a">${onLine?'收盤所在':'游標所在'} VPVR ${+(P.b0+j*P.bin).toFixed(2)}–${+(P.b0+(j+1)*P.bin).toFixed(2)}：${(bv/1e4).toLocaleString('zh-TW',{maximumFractionDigits:0})} 萬股</span>`;}
   const mac=`<br>${st.sp.y10?`<span style="color:#D97706">10Y ${p.y10!=null?p.y10.toFixed(2)+'%':'—'}</span>`:''}${st.sp.ig?`　<span style="color:#1D7A46">投資級 ${p.ig??'—'} bp</span>`:''}${st.sp.hy?`　<span style="color:#22262B">垃圾級 ${p.hy??'—'} bp</span>`:''}`;
   const mo=(!MAIN||st.fold.margin)?null:DATA.margin.filter(o=>o.d<=p.d&&o.d<=endD).pop();
   const oTxt=(MAIN&&!st.fold.oil&&p.wti!=null)?`<br><span style="color:#3B7DD8">WTI ${p.wti.toFixed(2)} 美元</span>`:'';
   const mgTxt=mo?`<br><span style="color:#2E7D5B">融資年增（${+mo.m.slice(5)}月）${mo.yoy}%</span>`:'';
-  const fbTxt=FIBS.filter(f=>st.fib[f.k]&&FB[f.k]).map(f=>{const [H,L]=FB[f.k];return `回補水位 ${f.lab}：${((p.c-L.c)/(H.c-L.c)*100).toFixed(1)}%`;}).join('<br>');
+  const fbTxt=FIBS.filter(f=>st.fib[f.k]&&FB[f.k]).map(f=>{const [H,L]=FB[f.k];return `回補水位 ${f.lab}：${((pc-L.c)/(H.c-L.c)*100).toFixed(1)}%`;}).join('<br>');
   const vTxt=(!st.fold.vol&&p.v)?`<br>成交量 ${(p.v/VU.d).toLocaleString('zh-TW',{maximumFractionDigits:0})} ${VU.lab}`:'';
   const dTxt=(!st.fold.macd&&p.dif!=null)?`<br><span style="color:#2563EB">MACD ${p.dif.toFixed(2)}</span>　<span style="color:#D97706">信號 ${p.dea.toFixed(2)}</span>　<span style="color:${p.hist>=0?'#DC2626':'#15803D'}">柱 ${p.hist.toFixed(2)}</span>`:'';
-  tip.innerHTML=`<b>${p.d}</b>　收盤 ${p.c.toFixed(2)}${fbTxt?'<br>'+fbTxt:''}${maTxt?'<br>'+maTxt:''}${vTxt}${dTxt}${oTxt}${(!MAIN||st.fold.rates)?'':mac}${mgTxt}${vpTxt}`;
+  tip.innerHTML=`<b>${p.d}</b>　${onLine?'收盤':'價位'} ${pc.toFixed(2)}${fbTxt?'<br>'+fbTxt:''}${maTxt?'<br>'+maTxt:''}${vTxt}${dTxt}${oTxt}${(!MAIN||st.fold.rates)?'':mac}${mgTxt}${vpTxt}`;
   tip.style.display='block';
   const bx=box.getBoundingClientRect(); let lx=e.clientX-bx.left+14; if(lx+tip.offsetWidth>bx.width) lx-=tip.offsetWidth+28;
   tip.style.left=lx+'px'; tip.style.top=(e.clientY-bx.top+14)+'px';
