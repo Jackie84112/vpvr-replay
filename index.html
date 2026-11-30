@@ -687,7 +687,7 @@ function hover(e,MAIN){
   const fbTxt=FIBS.filter(f=>st.fib[f.k]&&FB[f.k]).map(f=>{const [H,L]=FB[f.k];return `回補水位 ${f.lab}：${((pc-L.c)/(H.c-L.c)*100).toFixed(1)}%`;}).join('<br>');
   const vTxt=(!st.fold.vol&&p.v)?`<br>成交量 ${(p.v/VU.d).toLocaleString('zh-TW',{maximumFractionDigits:0})} ${VU.lab}`:'';
   const dTxt=(!st.fold.macd&&p.dif!=null)?`<br><span style="color:#2563EB">MACD ${p.dif.toFixed(2)}</span>　<span style="color:#D97706">信號 ${p.dea.toFixed(2)}</span>　<span style="color:${p.hist>=0?'#DC2626':'#15803D'}">柱 ${p.hist.toFixed(2)}</span>`:'';
-  tip.innerHTML=`<b>${p.d}</b>　${onLine?'收盤':'價位'} ${pc.toFixed(2)}${fbTxt?'<br>'+fbTxt:''}${maTxt?'<br>'+maTxt:''}${vTxt}${dTxt}${oTxt}${(!MAIN||st.fold.rates)?'':mac}${mgTxt}${vpTxt}`;
+  tip.innerHTML=`<b>${p.d}</b>　${onLine?'收盤':'價位'} ${pc.toFixed(2)}${fbTxt?'<br>'+fbTxt:''}${maTxt?'<br>'+maTxt:''}${vTxt}${dTxt}${vpTxt}`;
   tip.style.display='block';
   const bx=box.getBoundingClientRect(); let lx=e.clientX-bx.left+14; if(lx+tip.offsetWidth>bx.width) lx-=tip.offsetWidth+28;
   tip.style.left=lx+'px'; tip.style.top=(e.clientY-bx.top+14)+'px';
